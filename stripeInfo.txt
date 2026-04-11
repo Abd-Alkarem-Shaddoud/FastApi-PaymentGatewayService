@@ -1,0 +1,26 @@
+.\stripe.exe login
+.\stripe.exe listen --forward-to localhost:8000/webhooks/stripe
+.\stripe.exe trigger payment_intent.succeeded
+.\stripe payment_intents confirm pi_3TKyGeCrAJQFKP6d1Tap2gjW --payment-method pm_card_visa --return-url "https://example.com/return"
+
+
+
+
+{
+  "amount": 50.00,
+  "currency": "usd",
+  "method": "stripe",
+  "sender": {
+    "type": "user",
+    "user_id": 101,
+    "identifier": "customer@example.com"
+  },
+  "beneficiary": {
+    "type": "user",
+    "user_id": 202,
+    "identifier": "acct_1TKBJfE7l38aCbA8"
+  },
+  "metadata": {
+    "order_id": "ORD-123"
+  }
+}
