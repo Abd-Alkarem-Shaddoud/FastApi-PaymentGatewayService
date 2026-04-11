@@ -47,28 +47,7 @@ service: PaymentService = Depends(get_payment_service)):
     
 
 
-
-# @router.get("stripe/{payment_id}/status", response_model=PaymentStatusResponse)
-# def get_payment_status(
-#     payment_id: int,
-#     service: PaymentService = Depends(get_payment_service)
-# ):
-    
-#     try:
-#         result = service.get_payment_status(payment_id)
-#         return result
-#     except ValueError as e:
-#         logger.warning(f"Status check error: {e}")
-#         raise HTTPException(status_code=stat.HTTP_404_NOT_FOUND, detail=str(e))
-#     except Exception as e:
-#         logger.exception("Unexpected error during status check")
-#         raise HTTPException(
-#             status_code=stat.HTTP_500_INTERNAL_SERVER_ERROR,
-#             detail="An unexpected error occurred."
-#         )
-
-
-@router.get("/by-reference/{external_ref:path}/status")
+@router.get("/get_status_by-reference/{external_ref:path}/status")
 def get_status_by_external_ref(external_ref: str,
 service: PaymentService = Depends(get_payment_service)):
     
@@ -76,3 +55,24 @@ service: PaymentService = Depends(get_payment_service)):
     if not payment:
         raise HTTPException(404)
     return {"status": payment.status}
+
+
+@router.get("stripe/{payment_id}/status")
+def get_payment_status(
+    payment_id: int,
+    service: PaymentService = Depends(get_payment_service)
+):
+    try:
+        result = service.get_payment_status(payment_id)
+        return result
+    except ValueError as e:
+        logger.warning(f"Status check error: {e}")
+        raise HTTPException(status_code=stat.HTTP_404_NOT_FOUND, detail=str(e))
+    except Exception as e:
+        logger.exception("Unexpected error during status check")
+        raise HTTPException(
+            status_code=stat.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An unexpected error occurred."
+        )
+
+

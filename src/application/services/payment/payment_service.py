@@ -1,3 +1,6 @@
+from ast import Dict
+from typing import Any
+
 from src.Domain.models.payment import PaymentStatus
 from fastapi import HTTPException
 import logging
@@ -41,7 +44,8 @@ class PaymentService:
         external_ref = None 
         if data["method"] == "stripe" :
             external_ref = f"{result.get('payment_intent_id')}"
-
+        elif data["method"] == "syriatelcash" :
+            external_ref = f"{result.get('billcode')}"
 
         payment_record = {
             "sender": data["sender"],
@@ -62,6 +66,26 @@ class PaymentService:
         extra = {}
         if data["method"] == "stripe" :
             extra["client_secret"] = result.get("client_secret")
-
+        if data["method"] == "syriatel" :
+            extra["billcode"] = result.get("billcode")
         
         return payment, extra
+    
+
+
+
+    def get_payment_status(self, payment_id: int) -> dict[str, Any]:
+  
+        payment = self.payment_repo.get_payment_by_id(payment_id)
+        if not payment:
+            raise ValueError("Payment not found")
+        
+        return {
+            "id": payment.id,
+            "status": payment.status,
+            "amount": payment.amount,
+            "currency": payment.currency,
+            "method": payment.method,
+            "external_reference": payment.external_reference,
+            "created_at": payment.created_at.isoformat() if payment.created_at else None
+        }

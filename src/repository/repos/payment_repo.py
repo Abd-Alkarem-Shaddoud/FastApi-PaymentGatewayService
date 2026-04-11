@@ -38,6 +38,10 @@ class PaymentRepository:
         with self.db.begin():
             return self.db.query(Payment).filter(Payment.idempotency_key == idempotency_key).first()
         
+        
+    def get_payment_by_id(self, payment_id: int) -> Payment | None:
+        return self.db.query(Payment).filter(Payment.id == payment_id).first()
+
 
     def get_payment_by_external_reference(self, external_reference: str):
         self.db.rollback()  
